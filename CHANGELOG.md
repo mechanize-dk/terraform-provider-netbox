@@ -1,6 +1,6 @@
-## 5.8.2 (Unreleased)
+## 5.8.100 (2026-12-01)
 
-> mechanize-dk fork release.
+> mechanize-dk fork release. First release under the fork version scheme `v<upstream major>.<upstream minor>.<100 + n>`, see [VERSIONING.md](VERSIONING.md).
 
 BUG FIXES
 
