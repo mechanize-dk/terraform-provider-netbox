@@ -1,3 +1,11 @@
+## 5.8.2 (Unreleased)
+
+> mechanize-dk fork release.
+
+BUG FIXES
+
+* resource/netbox_vlan_extended: Destroy no longer fails when a prefix referencing the VLAN is already gone by the time the cascade delete reaches it (for example when the same prefix is destroyed as a managed `netbox_prefix` in the same run). A 404 on the prefix delete is now treated as success.
+
 ## 5.8.1 (2026-11-16)
 
 > mechanize-dk fork release.

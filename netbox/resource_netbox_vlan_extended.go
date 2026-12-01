@@ -223,6 +223,7 @@ func resourceNetboxVlanExtendedDelete(d *schema.ResourceData, m interface{}) err
 }
 
 // mechanizeDeletePrefixesByVlan deletes all prefixes in NetBox that reference the given VLAN ID.
+// A prefix that is already gone when its delete is issued is treated as deleted.
 func mechanizeDeletePrefixesByVlan(api *providerState, vlanID int64) error {
 	vlanIDStr := strconv.FormatInt(vlanID, 10)
 	limit := int64(1000)
@@ -240,6 +241,12 @@ func mechanizeDeletePrefixesByVlan(api *providerState, vlanID int64) error {
 		delParams := ipam.NewIpamPrefixesDeleteParams().WithID(prefix.ID)
 		_, err := api.Ipam.IpamPrefixesDelete(delParams, nil)
 		if err != nil {
+			// The prefix can vanish between the list and this delete, for example
+			// when Terraform destroys it as a managed netbox_prefix in the same run.
+			// It is gone either way, so a 404 is not a failure.
+			if errresp, ok := err.(*ipam.IpamPrefixesDeleteDefault); ok && errresp.Code() == 404 {
+				continue
+			}
 			return fmt.Errorf("deleting prefix %d (vlan %d): %w", prefix.ID, vlanID, err)
 		}
 	}
